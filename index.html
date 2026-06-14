@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Mímica</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Nunito:wght@400;700;800;900&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+
+:root{
+  --ink:#111111;
+  --paper:#f7f4ef;
+  --yellow:#ffe033;
+  --yellow-dark:#e6c800;
+  --green:#00c27a;
+  --green-dark:#009e63;
+  --red:#ff3f3f;
+  --red-dark:#cc2222;
+  --purple:#7c3aed;
+  --muted:#888;
+  --card:#ffffff;
+}
+
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Nunito',sans-serif;
+  min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:16px;
+  overflow:hidden;
+}
+
+.screen{display:none;width:100%;max-width:400px;flex-direction:column;align-items:center;gap:14px;}
+.screen.active{display:flex;}
+
+/* LOGO */
+.logo-wrap{text-align:center;}
+.logo-main{
+  font-family:'Black Han Sans',sans-serif;
+  font-size:4rem;line-height:1;letter-spacing:-1px;
+  color:var(--ink);
+  position:relative;display:inline-block;
+}
+.logo-main::after{
+  content:'';position:absolute;
+  left:0;bottom:6px;width:100%;height:10px;
+  background:var(--yellow);z-index:-1;
+}
+.logo-sub{font-size:0.8rem;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-top:4px;}
+
+/* INPUTS */
+.field-label{font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--muted);align-self:flex-start;}
+.field{
+  width:100%;padding:13px 16px;
+  background:var(--card);
+  border:2.5px solid var(--ink);border-radius:14px;
+  font-family:'Nunito',sans-serif;font-size:1rem;font-weight:800;color:var(--ink);
+  outline:none;transition:border-color 0.15s,box-shadow 0.15s;
+  box-shadow:3px 3px 0 var(--ink);
+}
+.field:focus{border-color:var(--purple);box-shadow:3px 3px 0 var(--purple);}
+
+/* CATEGORY PILLS */
+.cat-wrap{display:flex;flex-wrap:wrap;gap:8px;width:100%;}
+.cat-pill{
+  padding:8px 14px;border-radius:30px;
+  border:2.5px solid var(--ink);background:var(--card);
+  font-family:'Nunito',sans-serif;font-weight:800;font-size:0.85rem;
+  cursor:pointer;transition:all 0.12s;
+  box-shadow:2px 2px 0 var(--ink);
+  display:flex;align-items:center;gap:5px;
+}
+.cat-pill.active{background:var(--yellow);box-shadow:2px 2px 0 var(--ink);}
+.cat-pill:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink);}
+
+/* TIMER SELECT */
+.timer-row{display:flex;gap:8px;width:100%;}
+.timer-opt{
+  flex:1;padding:10px 4px;text-align:center;
+  border:2.5px solid var(--ink);border-radius:12px;background:var(--card);
+  font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;
+  cursor:pointer;box-shadow:2px 2px 0 var(--ink);transition:all 0.12s;
+}
+.timer-opt.active{background:var(--yellow);}
+.timer-opt:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink);}
+
+/* BUTTONS */
+.btn{
+  width:100%;padding:16px;border-radius:16px;border:2.5px solid var(--ink);
+  font-family:'Nunito',sans-serif;font-size:1.1rem;font-weight:900;
+  cursor:pointer;letter-spacing:0.3px;
+  box-shadow:4px 4px 0 var(--ink);transition:all 0.1s;
+  text-transform:uppercase;
+}
+.btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink);}
+.btn-yellow{background:var(--yellow);color:var(--ink);}
+.btn-green{background:var(--green);color:#fff;border-color:var(--ink);}
+.btn-red{background:var(--red);color:#fff;}
+.btn-ghost{background:var(--card);color:var(--ink);}
+.btn-sm{padding:12px 16px;font-size:0.9rem;border-radius:12px;box-shadow:3px 3px 0 var(--ink);width:auto;}
+
+/* PASS SCREEN */
+.pass-card{
+  width:100%;background:var(--ink);color:#fff;
+  border-radius:20px;padding:32px 24px;text-align:center;
+  border:2.5px solid var(--ink);
+}
+.pass-emoji{font-size:4rem;margin-bottom:8px;}
+.pass-who{font-family:'Black Han Sans',sans-serif;font-size:2rem;color:var(--yellow);}
+.pass-sub{color:rgba(255,255,255,0.6);font-size:0.88rem;margin-top:4px;}
+
+/* WORD REVEAL */
+.reveal-wrap{
+  width:100%;background:var(--yellow);
+  border:2.5px solid var(--ink);border-radius:20px;
+  padding:28px 20px;text-align:center;
+  box-shadow:5px 5px 0 var(--ink);
+  position:relative;
+}
+.reveal-cat{
+  font-size:0.7rem;font-weight:800;text-transform:uppercase;letter-spacing:2px;
+  color:rgba(0,0,0,0.45);margin-bottom:8px;
+}
+.reveal-word{
+  font-family:'Black Han Sans',sans-serif;
+  font-size:2.8rem;line-height:1.1;color:var(--ink);
+}
+.reveal-hint{font-size:0.8rem;color:rgba(0,0,0,0.45);margin-top:6px;}
+
+/* TIMER BIG */
+.timer-big-wrap{position:relative;width:140px;height:140px;}
+.timer-svg{transform:rotate(-90deg);}
+.timer-svg .bg{fill:none;stroke:#e0dcd4;stroke-width:10;}
+.timer-svg .prog{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 1s linear,stroke 0.4s;}
+.timer-digits{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  font-family:'Black Han Sans',sans-serif;font-size:3rem;color:var(--ink);
+  line-height:1;
+}
+
+/* PLAYING SCREEN */
+.play-top{
+  width:100%;display:flex;align-items:center;justify-content:space-between;
+}
+.play-turn{font-size:0.75rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--muted);}
+.play-name{font-family:'Black Han Sans',sans-serif;font-size:1.4rem;color:var(--ink);}
+.play-cat-tag{
+  background:var(--ink);color:var(--yellow);
+  font-size:0.7rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;
+  padding:4px 10px;border-radius:20px;
+}
+
+.word-card{
+  width:100%;background:var(--card);
+  border:2.5px solid var(--ink);border-radius:20px;
+  padding:24px 20px;text-align:center;
+  box-shadow:4px 4px 0 var(--ink);
+}
+.word-card .wc-label{font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:8px;}
+.word-card .wc-word{font-family:'Black Han Sans',sans-serif;font-size:2.4rem;color:var(--ink);line-height:1.1;}
+
+.result-btns{display:flex;gap:10px;width:100%;}
+
+/* SCORE BAR */
+.score-bar{display:flex;gap:10px;width:100%;}
+.score-tile{
+  flex:1;background:var(--card);border:2.5px solid var(--ink);border-radius:14px;
+  padding:12px 10px;text-align:center;box-shadow:3px 3px 0 var(--ink);
+}
+.score-tile .st-name{font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);}
+.score-tile .st-pts{font-family:'Black Han Sans',sans-serif;font-size:2.2rem;color:var(--ink);}
+.score-tile.winner{background:var(--yellow);}
+
+/* ROUND TAG */
+.round-tag{
+  background:var(--ink);color:var(--yellow);
+  font-family:'Black Han Sans',sans-serif;font-size:0.9rem;letter-spacing:1px;
+  padding:5px 14px;border-radius:20px;
+}
+
+/* RESULT SCREEN */
+.result-icon-big{font-size:4.5rem;text-align:center;}
+.result-verdict{font-family:'Black Han Sans',sans-serif;font-size:2.4rem;text-align:center;line-height:1;}
+.result-verdict.good{color:var(--green);}
+.result-verdict.bad{color:var(--red);}
+.result-the-word{font-size:0.9rem;color:var(--muted);text-align:center;}
+
+/* FINAL */
+.trophy-big{font-size:5rem;text-align:center;}
+.final-verdict{font-family:'Black Han Sans',sans-serif;font-size:2.2rem;text-align:center;line-height:1.1;}
+
+/* DIVIDER */
+.divider{width:100%;height:2px;background:var(--ink);border-radius:2px;opacity:0.08;}
+
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.04);}}
+.pulsing{animation:pulse 0.6s ease-in-out infinite;}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="screen-home" class="screen active">
+  <div class="logo-wrap">
+    <div class="logo-main">MÍMICA</div>
+    <div class="logo-sub">El juego de gestos</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="field-label">Jugador 1</div>
+  <input class="field" id="name1" placeholder="Tu nombre..." maxlength="12">
+
+  <div class="field-label">Jugador 2</div>
+  <input class="field" id="name2" placeholder="Tu nombre..." maxlength="12">
+
+  <div class="field-label">Tiempo por palabra</div>
+  <div class="timer-row">
+    <div class="timer-opt" data-t="30">30s</div>
+    <div class="timer-opt active" data-t="60">60s</div>
+    <div class="timer-opt" data-t="90">90s</div>
+  </div>
+
+  <div class="field-label">Categorías</div>
+  <div class="cat-wrap" id="cat-wrap"></div>
+
+  <button class="btn btn-yellow" onclick="startGame()">¡Jugar! 🕺</button>
+</div>
+
+<!-- PASS TO ACTOR -->
+<div id="screen-pass-actor" class="screen">
+  <div class="pass-card">
+    <div class="pass-emoji">🎭</div>
+    <div class="pass-who" id="pass-actor-name">Luis</div>
+    <div class="pass-sub">¡Te toca actuar!<br>Pásate el móvil y no dejes ver la palabra a <span id="pass-actor-other"></span></div>
+  </div>
+  <button class="btn btn-yellow" onclick="revealWord()">Soy <span id="pass-actor-btn"></span>, ver mi palabra</button>
+</div>
+
+<!-- WORD REVEAL -->
+<div id="screen-reveal" class="screen">
+  <div class="reveal-wrap" id="reveal-wrap">
+    <div class="reveal-cat" id="reveal-cat">Animales</div>
+    <div class="reveal-word" id="reveal-word">ELEFANTE</div>
+    <div class="reveal-hint">¡Memorízala y empieza a actuar!</div>
+  </div>
+  <button class="btn btn-yellow" onclick="startActing()">¡Empezar! ⏱️</button>
+  <button class="btn btn-ghost" onclick="skipWord()" style="font-size:0.9rem">Cambiar palabra (−1 punto)</button>
+</div>
+
+<!-- PLAYING -->
+<div id="screen-play" class="screen">
+  <div class="play-top">
+    <div>
+      <div class="play-turn" id="play-turn-label">Ronda 1 · actúa</div>
+      <div class="play-name" id="play-actor-name">Luis</div>
+    </div>
+    <div class="play-cat-tag" id="play-cat-tag">🐘 Animales</div>
+  </div>
+
+  <div class="timer-big-wrap">
+    <svg class="timer-svg" width="140" height="140" viewBox="0 0 140 140">
+      <circle class="bg" cx="70" cy="70" r="60"/>
+      <circle class="prog" id="timer-prog" cx="70" cy="70" r="60"/>
+    </svg>
+    <div class="timer-digits" id="timer-digits">60</div>
+  </div>
+
+  <div class="word-card">
+    <div class="wc-label">Tu palabra — ¡actúala sin hablar!</div>
+    <div class="wc-word" id="play-word">ELEFANTE</div>
+  </div>
+
+  <div class="result-btns">
+    <button class="btn btn-green btn-sm" style="flex:1" onclick="wordResult(true)">✓ Adivinada</button>
+    <button class="btn btn-red btn-sm" style="flex:1" onclick="wordResult(false)">✗ No adivinada</button>
+  </div>
+</div>
+
+<!-- ROUND RESULT -->
+<div id="screen-round-result" class="screen">
+  <div class="result-icon-big" id="rr-icon">🎉</div>
+  <div class="result-verdict" id="rr-verdict">¡ADIVINADA!</div>
+  <div class="result-the-word" id="rr-word"></div>
+
+  <div class="score-bar">
+    <div class="score-tile" id="st1"><div class="st-name" id="st1-name">Luis</div><div class="st-pts" id="st1-pts">0</div></div>
+    <div class="score-tile" id="st2"><div class="st-name" id="st2-name">Mamá</div><div class="st-pts" id="st2-pts">0</div></div>
+  </div>
+
+  <button class="btn btn-yellow" id="rr-next-btn" onclick="nextTurn()">Siguiente turno →</button>
+  <button class="btn btn-ghost" onclick="endGame()" style="font-size:0.88rem">Terminar partida</button>
+</div>
+
+<!-- FINAL -->
+<div id="screen-final" class="screen">
+  <div class="trophy-big">🏆</div>
+  <div class="final-verdict" id="final-verdict">¡Luis gana!</div>
+  <div class="score-bar">
+    <div class="score-tile" id="fc1"><div class="st-name" id="fc1-name">Luis</div><div class="st-pts" id="fc1-pts">0</div></div>
+    <div class="score-tile" id="fc2"><div class="st-name" id="fc2-name">Mamá</div><div class="st-pts" id="fc2-pts">0</div></div>
+  </div>
+  <button class="btn btn-yellow" onclick="location.reload()">Otra partida 🔄</button>
+</div>
+
+<script>
+const CATEGORIES = {
+  "🐘 Animales":   ["ELEFANTE","COCODRILO","PINGÜINO","JIRAFA","DELFÍN","GORILA","CAMELLO","CANGURO","PULPO","MURCIÉLAGO","AVESTRUZ","FLAMENCO","TORTUGA","CANGREJO","TIBURÓN"],
+  "🎬 Películas":  ["TITANIC","EL REY LEÓN","MATRIX","FROZEN","BATMAN","SPIDER-MAN","TOY STORY","JURASSIC PARK","AVATAR","HARRY POTTER","SHREK","UP","COCO","GREASE","GHOST"],
+  "⚽ Deportes":   ["GOLF","BOXEO","YOGA","SURF","ESQUÍ","NATACIÓN","CICLISMO","ESCALADA","TENIS","PATINAJE","SALTO DE ALTURA","HALTEROFILIA","REMO","KARATE","ARQUERÍA"],
+  "🍕 Comida":     ["SUSHI","PIZZA","HELADO","TORTILLA","PAELLA","HAMBURGUESA","MACARRONES","CHURROS","GAZPACHO","CROISSANT","SÁNDWICH","DONUT","FONDUE","CROQUETAS","FLAN"],
+  "💼 Profesiones":["BOMBERO","DENTISTA","ASTRONAUTA","COCINERO","DOMADOR","FONTANERO","MAGO","CARTERO","ÁRBITRO","BAILARÍN","MECÁNICO","PILOTO","PAYASO","CIRUJANO","DETECTIVE"],
+  "🎭 Acciones":   ["BOSTEZAR","ESTORNUDAR","CORRER","SALTAR","NADAR","TREPAR","CONDUCIR","COCINAR","BAILAR","LLORAR","REÍR","CANTAR","PINTAR","MONTAR A CABALLO","VOLAR"],
+};
+
+const CAT_EMOJIS = Object.keys(CATEGORIES);
+
+let state = {
+  p1:"", p2:"",
+  timeLimit:60,
+  activeCats: new Set(CAT_EMOJIS),
+  scores:[0,0],
+  turn:0, // 0=p1 acts, 1=p2 acts
+  round:1,
+  currentWord:"", currentCat:"",
+  usedWords: new Set(),
+  timerInterval:null,
+  pendingResult:null, // true/false
+};
+
+// Build category pills
+const catWrap = document.getElementById('cat-wrap');
+CAT_EMOJIS.forEach(cat => {
+  const pill = document.createElement('div');
+  pill.className = 'cat-pill active';
+  pill.textContent = cat;
+  pill.addEventListener('click', () => {
+    if(state.activeCats.has(cat)){
+      if(state.activeCats.size===1) return; // at least 1
+      state.activeCats.delete(cat);
+      pill.classList.remove('active');
+    } else {
+      state.activeCats.add(cat);
+      pill.classList.add('active');
+    }
+  });
+  catWrap.appendChild(pill);
+});
+
+// Timer options
+document.querySelectorAll('.timer-opt').forEach(el => {
+  el.addEventListener('click', () => {
+    document.querySelectorAll('.timer-opt').forEach(e=>e.classList.remove('active'));
+    el.classList.add('active');
+  });
+});
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function pName(i){ return i===0?state.p1:state.p2; }
+
+function startGame(){
+  state.p1 = document.getElementById('name1').value.trim() || 'Jugador 1';
+  state.p2 = document.getElementById('name2').value.trim() || 'Jugador 2';
+  state.timeLimit = parseInt(document.querySelector('.timer-opt.active').dataset.t);
+  state.scores=[0,0];
+  state.turn=0; state.round=1;
+  state.usedWords=new Set();
+  showPassActor();
+}
+
+function showPassActor(){
+  const actor = pName(state.turn);
+  const other = pName(1-state.turn);
+  document.getElementById('pass-actor-name').textContent = actor;
+  document.getElementById('pass-actor-other').textContent = other;
+  document.getElementById('pass-actor-btn').textContent = actor;
+  showScreen('screen-pass-actor');
+}
+
+function pickWord(){
+  const cats = [...state.activeCats];
+  let cat, word, tries=0;
+  do {
+    cat = cats[Math.floor(Math.random()*cats.length)];
+    const pool = CATEGORIES[cat];
+    word = pool[Math.floor(Math.random()*pool.length)];
+    tries++;
+  } while(state.usedWords.has(word) && tries<80);
+  state.usedWords.add(word);
+  state.currentWord = word;
+  state.currentCat = cat;
+}
+
+function revealWord(){
+  pickWord();
+  document.getElementById('reveal-cat').textContent = state.currentCat;
+  document.getElementById('reveal-word').textContent = state.currentWord;
+  showScreen('screen-reveal');
+}
+
+function skipWord(){
+  state.scores[state.turn] = Math.max(0, state.scores[state.turn]-1);
+  pickWord();
+  document.getElementById('reveal-cat').textContent = state.currentCat;
+  document.getElementById('reveal-word').textContent = state.currentWord;
+}
+
+function startActing(){
+  document.getElementById('play-turn-label').textContent = `Ronda ${state.round} · actúa`;
+  document.getElementById('play-actor-name').textContent = pName(state.turn);
+  document.getElementById('play-cat-tag').textContent = state.currentCat;
+  document.getElementById('play-word').textContent = state.currentWord;
+  showScreen('screen-play');
+  startTimer();
+}
+
+// ── TIMER ──
+function startTimer(){
+  clearInterval(state.timerInterval);
+  const prog = document.getElementById('timer-prog');
+  const digits = document.getElementById('timer-digits');
+  const r=60, circ=2*Math.PI*r;
+  prog.style.strokeDasharray=circ;
+  let left = state.timeLimit;
+
+  const update = () => {
+    const frac = left/state.timeLimit;
+    prog.style.strokeDashoffset = circ*(1-frac);
+    prog.style.stroke = frac>0.5?'#00c27a':frac>0.25?'#ffe033':'#ff3f3f';
+    digits.textContent = left;
+    digits.style.color = left<=10?'#ff3f3f':'var(--ink)';
+    if(left<=0){ clearInterval(state.timerInterval); autoTimeUp(); return; }
+    left--;
+  };
+  update();
+  state.timerInterval = setInterval(update, 1000);
+}
+
+function autoTimeUp(){
+  wordResult(false);
+}
+
+function wordResult(correct){
+  clearInterval(state.timerInterval);
+  state.pendingResult = correct;
+  if(correct) state.scores[state.turn]++;
+
+  document.getElementById('rr-icon').textContent = correct?'🎉':'😅';
+  const v = document.getElementById('rr-verdict');
+  v.textContent = correct?'¡ADIVINADA!':'No adivinada';
+  v.className = 'result-verdict '+(correct?'good':'bad');
+  document.getElementById('rr-word').textContent = `Palabra: ${state.currentWord}`;
+  document.getElementById('st1-name').textContent=state.p1;
+  document.getElementById('st2-name').textContent=state.p2;
+  document.getElementById('st1-pts').textContent=state.scores[0];
+  document.getElementById('st2-pts').textContent=state.scores[1];
+
+  showScreen('screen-round-result');
+}
+
+function nextTurn(){
+  if(state.turn===0){ state.turn=1; }
+  else { state.turn=0; state.round++; }
+  showPassActor();
+}
+
+function endGame(){
+  clearInterval(state.timerInterval);
+  const [s0,s1]=[state.scores[0],state.scores[1]];
+  document.getElementById('fc1-name').textContent=state.p1;
+  document.getElementById('fc2-name').textContent=state.p2;
+  document.getElementById('fc1-pts').textContent=s0;
+  document.getElementById('fc2-pts').textContent=s1;
+
+  let txt;
+  if(s0>s1){ txt=`¡${state.p1} gana! 🎭`; document.getElementById('fc1').classList.add('winner'); }
+  else if(s1>s0){ txt=`¡${state.p2} gana! 🎭`; document.getElementById('fc2').classList.add('winner'); }
+  else txt='¡Empate! 🤝';
+  document.getElementById('final-verdict').textContent=txt;
+  showScreen('screen-final');
+}
+</script>
+</body>
+</html>
